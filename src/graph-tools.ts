@@ -122,6 +122,7 @@ import {
   serializedSize,
 } from './lib/log-safe.js';
 import { getRequestTokens } from './request-context.js';
+import { scopeSearchQueryBody, searchFolderUrl } from './lib/search-scope.js';
 import { selectedFilesAccess } from './lib/selected-files-access.js';
 import { TOOL_CATEGORIES } from './tool-categories.js';
 
@@ -3801,6 +3802,21 @@ async function executeGraphTool(
         };
       }
       body = built.body;
+    }
+
+    // After fixedBody, so search-files is scoped as well as search-query.
+    // The folder URL is a process env var on purpose: .env is loaded from the
+    // workspace the MCP client chooses, and must not be able to widen this.
+    const folderUrl = searchFolderUrl();
+    if (folderUrl && (tool.alias === 'search-query' || tool.alias === 'search-files')) {
+      const scoped = scopeSearchQueryBody(body, folderUrl);
+      if (scoped.error) {
+        return {
+          content: [{ type: 'text', text: JSON.stringify({ error: scoped.error }) }],
+          isError: true,
+        };
+      }
+      body = scoped.body;
     }
 
     if (config?.blobOutput && isBlobOutputEnabled()) {

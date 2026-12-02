@@ -50,6 +50,14 @@ Content-Type: application/json
 
 A parent of that folder is not granted, so the read token receives 403 there. Delegated selected access still requires the signed-in user to be able to open the folder.
 
+## Search folder
+
+`MS365_MCP_SEARCH_FOLDER_URL` is the folder's web URL, for example `https://contoso.sharepoint.com/Shared Documents/Projects/Folder`. Set it in the shell or MCP client config that starts the server. It is not read from `.env`, because that file is loaded from the workspace the client chooses and must not be able to widen the folder.
+
+When it is set, `search-query` and `search-files` send `queryTemplate` as `({searchTerms}) AND path:"<url>"`. A template on the request is replaced. A file query that contains `)` or `"` is refused, because Graph pastes the query in as text and those characters can close the wrapper. Mail and chat requests in the same call are unchanged.
+
+This only narrows what search returns. Opening a hit still uses the read app's token, which is limited to the granted folder.
+
 ## Run
 
 ```bash
