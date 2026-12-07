@@ -27,7 +27,7 @@ export function dualOboScopes(graphResource: string, readClientId: string): Dual
   const resource = graphResource.replace(/\/$/, '');
   return {
     filesReadAll: `${resource}/Files.Read.All`,
-    readApi: `api://${readClientId}/access_as_user`,
+    readApi: `${readClientId}/access_as_user`,
     selectedFiles: `${resource}/Files.SelectedOperations.Selected`,
   };
 }
