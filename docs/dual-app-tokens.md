@@ -50,6 +50,8 @@ Content-Type: application/json
 
 A parent of that folder is not granted, so the read token receives 403 there. Delegated selected access still requires the signed-in user to be able to open the folder.
 
+To easily do this for a number of folders, use [`selected_permissions.add_permissions`](../selected_permissions/add_permissions). First gather the folder ID by running a graph api search query for the relevant folder. Fill this in in the `.env` file. Temporarily enable `Sites.FullControl.All` for the read app and execute the python script. Then disable `Sites.FullControl.All`.
+
 ## Search folder
 
 `MS365_MCP_SEARCH_FOLDER_URL` is the folder's web URL, for example `https://contoso.sharepoint.com/Shared Documents/Projects/Folder`. Set it in the shell or MCP client config that starts the server. It is not read from `.env`, because that file is loaded from the workspace the client chooses and must not be able to widen the folder.
